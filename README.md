@@ -41,15 +41,33 @@ pip install -r requirements.txt
 
 ## 데이터 준비
 
-HDTF 영상(25 fps)을 `data/HDTF/videos/*.mp4`에 저장하고 순서대로 실행합니다.
+[HDTF](https://github.com/MRzzm/HDTF) 영상을 입술 생성 학습에 맞게 직접 전처리해 사용했습니다. HDTF는 YouTube 영상 주소와 구간 정보를 제공하는 고해상도 발화 영상 데이터셋이며 CC BY 4.0으로 공개되어 있습니다. 이 저장소에는 영상과 전처리 결과를 포함하지 않습니다.
+
+### 전처리 과정
+
+| 순서 | 처리 | 결과 |
+|---|---|---|
+| 1 | 16 kHz 단일 채널 음성 추출 | `audio.wav` |
+| 2 | MediaPipe FaceMesh로 두 눈이 수평이 되도록 회전하고, 입술 landmark 20개에 여백 10픽셀을 더해 자른 뒤 96×96으로 변경 | `frames/*.png` |
+| 3 | Whisper-tiny feature(초당 50개)를 영상(초당 25프레임)에 맞춰 선택하고, 얼굴이 검출된 프레임만 저장 | `audio_feature.npy` [N, 384], `frame_indices.npy` |
+| 4 | SyncNet 입력용 256×256 얼굴과 입술 좌표 저장 | `face_frames/*.png`, `lip_meta.npy` [N, 6] |
+| 5 | SyncNet 입력용 80차원 mel 계산 | `mel_latentsync.npy` [80, T] |
+
+HDTF 안내에 따라 구간별로 나눈 25 fps 영상을 `data/HDTF/videos/*.mp4`에 저장하고 순서대로 실행합니다. 코드가 25 fps를 가정하므로 다른 fps의 영상은 먼저 변환해야 합니다.
 
 ```bash
-python data/preprocess.py                  # 입술 이미지, 음성 feature, 프레임 번호
-python data/extract_face_and_lip_meta.py   # 얼굴 이미지, 입술 좌표
-python data/precompute_mel_latentsync.py   # SyncNet용 mel
+python data/preprocess.py                  # 1~3
+python data/extract_face_and_lip_meta.py   # 4
+python data/precompute_mel_latentsync.py   # 5
 ```
 
 `extract_face_and_lip_meta.py`의 기본값 `--rotation original`은 연구 당시 코드와 같습니다. 이 코드는 얼굴을 수평으로 맞출 때 반대 방향으로 회전합니다. 새로 학습할 때는 `--rotation corrected`를 쓸 수 있지만, 이 설정으로 학습한 결과는 없습니다.
+
+### 데이터 분할
+
+영상 구간 399개를 학습 318개, 검증 39개, 테스트 42개로 나눴습니다. 목록은 `data/splits/`에 있습니다. 150프레임 미만이거나 얼굴이 연속으로 검출된 구간이 부족한 영상은 학습할 때 제외됩니다.
+
+파일 이름을 기준으로 보면 같은 원본 영상의 다른 구간이 학습과 검증에 11개, 학습과 테스트에 6개 겹칩니다. 따라서 **처음 보는 인물에 대한 성능을 측정하는 분할이 아닙니다.**
 
 ## 학습
 
@@ -97,4 +115,5 @@ pip install pytest && pytest -q
 
 ## 출처
 
-`models/latentsync.py`는 [LatentSync](https://github.com/bytedance/LatentSync)(Apache-2.0) 코드를 수정한 것입니다.
+- 데이터: Zhang et al., [Flow-Guided One-Shot Talking Face Generation With a High-Resolution Audio-Visual Dataset](https://github.com/MRzzm/HDTF), CVPR 2021
+- `models/latentsync.py`는 [LatentSync](https://github.com/bytedance/LatentSync)(Apache-2.0) 코드를 수정한 것입니다.
