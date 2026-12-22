@@ -2,7 +2,7 @@
 usage:
     python3 scripts/hf_inject.py \
         --lip_mp4  results/inference/inference1_clinton/WDA_HillaryClinton_0_WRA_ShelleyMooreCapi_lip.mp4 \
-        --ref_dir  /home/ihjung/HDTF_ssd/processed/WDA_HillaryClinton_000/frames \
+        --ref_dir  data/HDTF/processed/WDA_HillaryClinton_000/frames \
         --out      results/inference/inference1_hf_clinton \
         --alpha    0.4 \
         --sigma    3.0

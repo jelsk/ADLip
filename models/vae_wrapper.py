@@ -1,5 +1,3 @@
-# /home/ihjung/2026/ADLip/models/vae_wrapper.py
-
 import torch
 import torch.nn as nn
 from diffusers import AutoencoderKL

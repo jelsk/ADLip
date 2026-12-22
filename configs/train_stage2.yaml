@@ -1,8 +1,8 @@
-#/home/ihjung/2026/ADLip2/results/batch2_alpha0.35_sync0.15_20260502_214513 이거 학습시킨거 
+# 원래 실험 결과 폴더: batch2_alpha0.35_sync0.15_20260502_214513
 data:
-  root: /home/ihjung/HDTF_ssd/processed
+  root: data/HDTF/processed
   samples_per_video: 100
-  splits_dir: /home/ihjung/2026/ADLip2/data/splits
+  splits_dir: data/splits
 
 model:
   ref_scale: 0.5
@@ -28,7 +28,7 @@ loss:
   sync_margin: 0.2
 
 syncnet:
-  ckpt_path: /home/ihjung/MuseTalk/models/syncnet/latentsync_syncnet.pt
+  ckpt_path: checkpoints/latentsync_syncnet.pt
 
 train:
   epochs: 30
@@ -41,7 +41,7 @@ vae:
   model_name: stabilityai/sd-vae-ft-mse
 
 results:
-  root: /home/ihjung/2026/ADLip2/results
+  root: results
 
 sample:
   save_every: 5

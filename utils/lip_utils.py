@@ -1,4 +1,3 @@
-#/home/ihjung/2026/ADLip2/utils/lip_utils.py
 import torch
 import torch.nn.functional as F
 

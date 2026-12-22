@@ -3,9 +3,10 @@ raw mp4 전처리 + Shelley 오디오로 립싱크 생성
 
 사용법:
     python3 scripts/inference_raw_video.py \
-        --video     /home/ihjung/2026/ADLip2/00001.mp4 \
-        --audio_dir /media/HDD/ihjung/HDTF/processed/WRA_ShelleyMooreCapito0_000 \
-        --ckpt      results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt \
+        --video     <input>.mp4 \
+        --audio_dir data/HDTF/processed/WRA_ShelleyMooreCapito0_000 \
+        --cfg       configs/train_stage2.yaml \
+        --ckpt      results/<run>/best.pt \
         --device    cuda:0
 """
 import sys, argparse, subprocess, logging, math, tempfile
@@ -18,8 +19,7 @@ import torch.nn.functional as F
 import mediapipe as mp
 from omegaconf import OmegaConf
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")   # preprocess.py 위치
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.vae_wrapper import VAEWrapper
 from models.generator   import TemporalLipGenerator
@@ -213,10 +213,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--video",     required=True)
     parser.add_argument("--audio_dir", required=True)
-    parser.add_argument("--cfg",  default="/home/ihjung/2026/ADLip2/configs/train_syncnet.yaml")
-    parser.add_argument("--ckpt", default="/home/ihjung/2026/ADLip2/results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt")
+    parser.add_argument("--cfg",  required=True)
+    parser.add_argument("--ckpt", required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--out",  default="/home/ihjung/2026/ADLip2/results/raw_inference")
+    parser.add_argument("--out",  default="results/raw_inference")
     args = parser.parse_args()
 
     cfg       = OmegaConf.load(args.cfg)

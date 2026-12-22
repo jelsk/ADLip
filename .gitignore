@@ -1,15 +1,17 @@
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+.pytest_cache/
+.venv/
 
-# Checkpoints
-results/*.pth
-results/*.pt
-results/*.ckpt
-results/**/*.pth
-results/**/*.pt
-results/**/*.ckpt
+# 데이터, 체크포인트, 결과
+data/HDTF/
+checkpoints/
+results/
+*.pt
+*.pth
+*.ckpt
+*.log
 
 # Misc
 .DS_Store

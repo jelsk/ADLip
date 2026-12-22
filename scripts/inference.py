@@ -5,9 +5,10 @@ ref 영상 얼굴/립이 자연스럽게 움직이면서 새 오디오로 립싱
 
 사용법:
     CUDA_VISIBLE_DEVICES=2 nohup python3 -u scripts/inference.py \
-        --ref_dir   /media/HDD/ihjung/HDTF/processed/WDA_HillaryClinton_000 \
-        --audio_dir /media/HDD/ihjung/HDTF/processed/WRA_ShelleyMooreCapito0_000 \
-        --ckpt      results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt \
+        --ref_dir   data/HDTF/processed/WDA_HillaryClinton_000 \
+        --audio_dir data/HDTF/processed/WRA_ShelleyMooreCapito0_000 \
+        --cfg       configs/train_stage2.yaml \
+        --ckpt      results/<run>/best.pt \
         --device    cuda:0 > /dev/null 2>&1 &
 
 저장:
@@ -31,7 +32,7 @@ import torch
 import torch.nn.functional as F
 from omegaconf import OmegaConf
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import scipy.io.wavfile as wavfile
 
 SILENCE_THRESHOLD = 200  # 에너지 threshold
@@ -158,10 +159,10 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ref_dir",   required=True)
     parser.add_argument("--audio_dir", required=True)
-    parser.add_argument("--cfg",    default="/home/ihjung/2026/ADLip2/configs/train_syncnet.yaml")
-    parser.add_argument("--ckpt",   default="/home/ihjung/2026/ADLip2/results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt")
+    parser.add_argument("--cfg",    required=True)
+    parser.add_argument("--ckpt",   required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--out",    default="/home/ihjung/2026/ADLip2/results/inference_out")
+    parser.add_argument("--out",    default="results/inference_out")
     args = parser.parse_args()
 
     cfg       = OmegaConf.load(args.cfg)

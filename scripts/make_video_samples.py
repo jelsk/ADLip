@@ -3,7 +3,8 @@ scripts/make_video_samples.py
 
 사용법:
     CUDA_VISIBLE_DEVICES=2 nohup python3 -u scripts/make_video_samples.py \
-        --ckpt results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt \
+        --cfg  configs/train_stage2.yaml \
+        --ckpt results/<run>/best.pt \
         --device cuda:0 > /dev/null 2>&1 &
 
 로그:
@@ -23,7 +24,7 @@ import torch
 import torch.nn.functional as F
 from omegaconf import OmegaConf
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.vae_wrapper import VAEWrapper
 from models.generator   import TemporalLipGenerator
@@ -191,10 +192,10 @@ def mux_audio(silent_mp4: Path, wav_path: Path, frame_start: int, out_path: Path
 # ── 메인 ─────────────────────────────────────────────────────────
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cfg",    default="/home/ihjung/2026/ADLip2/configs/train_syncnet.yaml")
-    parser.add_argument("--ckpt",   default="/home/ihjung/2026/ADLip2/results/batch2_alpha0.35_sync0.15_20260502_214513/best.pt")
+    parser.add_argument("--cfg",    required=True)
+    parser.add_argument("--ckpt",   required=True)
     parser.add_argument("--device", default="cuda:0")
-    parser.add_argument("--out",    default="/home/ihjung/2026/ADLip2/results/video_check")
+    parser.add_argument("--out",    default="results/video_check")
     args = parser.parse_args()
 
     cfg     = OmegaConf.load(args.cfg)

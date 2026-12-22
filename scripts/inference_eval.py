@@ -8,11 +8,13 @@ Stage3 평가 스크립트 - Reference Leakage 분석
 
 사용법:
     python3 scripts/inference_eval.py \
-        --ref_dir   /media/HDD/ihjung/HDTF/processed/WDA_HillaryClinton_000 \
+        --ref_dir   data/HDTF/processed/WDA_HillaryClinton_000 \
+        --audio_dir_a data/HDTF/processed/WRA_ShelleyMooreCapito0_000 \
+        --audio_dir_b data/HDTF/processed/RD_Radio5_000 \
         --ckpt_ref16 results/stage3_v2_ref16_.../best.pt \
         --ckpt_ref1  results/stage3_v2_ref1_.../best.pt \
-        --cfg_ref16  configs/train_stage3_v2_ref16.yaml \
-        --cfg_ref1   configs/train_stage3_v2_ref1.yaml \
+        --cfg_ref16  configs/experiments/train_stage3_v2_ref16.yaml \
+        --cfg_ref1   configs/experiments/train_stage3_v2_ref1.yaml \
         --out        results/eval_stage3 \
         --device     cuda:0
 """
@@ -26,7 +28,7 @@ import torch
 import torch.nn.functional as F
 from omegaconf import OmegaConf
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.vae_wrapper import VAEWrapper
 from models.generator   import TemporalLipGenerator
@@ -37,10 +39,6 @@ LIP_SIZE     = 96
 FACE_SIZE    = 256
 AUDIO_HALF   = 2
 ENCODE_BATCH = 64
-
-SHELLEY_DIR = Path("/media/HDD/ihjung/HDTF/processed/WRA_ShelleyMooreCapito0_000")
-RADIO5_WAV  = Path("/media/HDD/ihjung/HDTF/processed/RD_Radio5_000/audio.wav")
-RADIO5_AF   = Path("/media/HDD/ihjung/HDTF/processed/RD_Radio5_000/audio_feature.npy")
 
 
 # ── helpers ───────────────────────────────────────────────────────
@@ -205,6 +203,8 @@ def run_experiment(label, model, vae, all_z_ref, ref_scale, ref_repeat,
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--ref_dir",    required=True)
+    parser.add_argument("--audio_dir_a", default="data/HDTF/processed/WRA_ShelleyMooreCapito0_000")
+    parser.add_argument("--audio_dir_b", default="data/HDTF/processed/RD_Radio5_000")
     parser.add_argument("--ckpt_ref16", required=True)
     parser.add_argument("--ckpt_ref1",  required=True)
     parser.add_argument("--cfg_ref16",  required=True)
@@ -238,10 +238,10 @@ def main():
     info(f"ref: {ref_dir.name} | 프레임: {n_ref}")
 
     # 오디오
-    shelley_af  = np.load(str(SHELLEY_DIR / "audio_feature.npy"))
-    shelley_wav = SHELLEY_DIR / "audio.wav"
-    radio5_af   = np.load(str(RADIO5_AF))
-    radio5_wav  = RADIO5_WAV
+    shelley_af  = np.load(str(Path(args.audio_dir_a) / "audio_feature.npy"))
+    shelley_wav = Path(args.audio_dir_a) / "audio.wav"
+    radio5_af   = np.load(str(Path(args.audio_dir_b) / "audio_feature.npy"))
+    radio5_wav  = Path(args.audio_dir_b) / "audio.wav"
 
     # random ref start 두 개 (Exp A용)
     max_start = max(1, n_ref - N_FRAMES)

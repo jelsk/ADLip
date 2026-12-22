@@ -1,8 +1,8 @@
-#/home/ihjung/2026/ADLip2/results/no_lambdamouthL 이거 학습시킨거 아마도.. 
+# 원래 실험 결과 폴더: no_lambdamouthL
 data:
-  root: /home/ihjung/HDTF_ssd/processed
+  root: data/HDTF/processed
   samples_per_video: 100
-  splits_dir: /home/ihjung/2026/ADLip2/data/splits
+  splits_dir: data/splits
 
 model:
   alpha: 0.2
@@ -27,7 +27,7 @@ loss:
 
 
 syncnet:
-  ckpt_path: /home/ihjung/MuseTalk/models/syncnet/latentsync_syncnet.pt
+  ckpt_path: checkpoints/latentsync_syncnet.pt
 
 train:
   epochs: 25
@@ -40,7 +40,7 @@ vae:
   model_name: stabilityai/sd-vae-ft-mse
 
 results:
-  root: /home/ihjung/2026/ADLip2/results
+  root: results
 
 sample:
   save_every: 5
