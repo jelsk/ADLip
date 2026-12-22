@@ -1,11 +1,9 @@
-import sys, cv2
+import argparse
+import cv2
 import numpy as np
 from pathlib import Path
 import mediapipe as mp
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
-
-DATA_ROOT   = Path("/media/HDD/ihjung/HDTF/processed")
 TOP_K       = 20
 SAMPLE_STEP = 3
 UPPER_INNER = [82, 13, 312, 81, 311]
@@ -66,7 +64,11 @@ def process_video(video_dir, face_mesh):
 
 
 def main():
-    videos = sorted([d for d in DATA_ROOT.iterdir() if d.is_dir()])
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data_root", default="data/HDTF/processed")
+    args = parser.parse_args()
+
+    videos = sorted([d for d in Path(args.data_root).iterdir() if d.is_dir()])
     print(f"총 {len(videos)}개 비디오", flush=True)
 
     face_mesh = mp.solutions.face_mesh.FaceMesh(

@@ -8,7 +8,7 @@ from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
 
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from models.vae_wrapper   import VAEWrapper
 from models.generator     import TemporalLipGenerator

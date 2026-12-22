@@ -1,9 +1,9 @@
 run_name: stage3_gan
 
 data:
-  root: /home/ihjung/HDTF_ssd/processed
+  root: data/HDTF/processed
   samples_per_video: 100
-  splits_dir: /home/ihjung/2026/ADLip2/data/splits
+  splits_dir: data/splits
   ref_repeat: false
 
 model:
@@ -32,7 +32,7 @@ loss:
   lambda_adv:       0.001
 
 syncnet:
-  ckpt_path: /home/ihjung/MuseTalk/models/syncnet/latentsync_syncnet.pt
+  ckpt_path: checkpoints/latentsync_syncnet.pt
 
 train:
   epochs: 10
@@ -46,7 +46,7 @@ vae:
   model_name: stabilityai/sd-vae-ft-mse
 
 results:
-  root: /home/ihjung/2026/ADLip2/results
+  root: results
 
 sample:
   save_every: 2

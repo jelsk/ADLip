@@ -1,4 +1,3 @@
-#/home/ihjung/2026/ADLip2/losses.py
 from dataclasses import dataclass
 import torch
 import torch.nn.functional as F

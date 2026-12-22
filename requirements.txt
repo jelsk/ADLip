@@ -1,0 +1,14 @@
+# 연구 당시의 버전 기록이 없어 버전을 고정하지 않았습니다. Python 3.10 이상이 필요합니다.
+torch
+diffusers
+transformers
+einops
+omegaconf
+tensorboard
+numpy
+scipy
+opencv-python
+librosa
+soundfile
+mediapipe
+tqdm

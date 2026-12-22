@@ -1,4 +1,3 @@
-#/home/ihjung/2026/ADLip2/utils/syncnet_loader.py
 import torch
 from models.latentsync import SyncNet as LatentSyncNet
 

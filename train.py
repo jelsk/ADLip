@@ -7,7 +7,6 @@ Stage 3 : + GAN mouth discriminator (lambda_adv > 0)
 import random
 import logging
 import argparse
-import sys
 from datetime import datetime
 from pathlib import Path
 
@@ -17,8 +16,6 @@ import torch.nn.functional as F
 from omegaconf import OmegaConf
 from torch.utils.data import DataLoader
 from torch.utils.tensorboard import SummaryWriter
-
-sys.path.insert(0, "/home/ihjung/2026/ADLip2")
 
 from models.vae_wrapper    import VAEWrapper
 from models.generator      import TemporalLipGenerator
@@ -101,7 +98,7 @@ def log_epoch(writer, ep, epoch):
 
 
 # ── 학습 ─────────────────────────────────────────────────────────
-def train(cfg_path, device_str, ckpt_path=None, out_dir=None):
+def train(cfg_path, device_str, ckpt_path=None, out_dir=None, best_metric="train_loss"):
     cfg    = OmegaConf.load(cfg_path)
     device = torch.device(device_str)
     set_seed(cfg.train.get("seed", 42))
@@ -371,6 +368,7 @@ def train(cfg_path, device_str, ckpt_path=None, out_dir=None):
         )
         print(msg, flush=True); log.info(msg)
 
+        val_loss = None  # 검증은 save_every epoch마다 실행
         if epoch % cfg.sample.save_every == 0:
             model.eval()
             save_samples(model, vae, cfg, device, samples_dir, epoch, writer)
@@ -404,7 +402,9 @@ def train(cfg_path, device_str, ckpt_path=None, out_dir=None):
                         val_sync_list.append(vs.item())
                         val_pos.append(vp); val_neg.append(vn)
                         if weights.lambda_sync_fm > 0:
-                            vreal_feats = syncnet.get_image_features(face_v.detach())
+                            # 정답 입술을 붙인 얼굴과 비교
+                            face_v_real = paste_lips_to_face(vfw, vt, vbb)
+                            vreal_feats = syncnet.get_image_features(face_v_real)
                             vpred_feats = syncnet.get_image_features(face_v)
                             from losses import syncnet_feature_matching_loss as _sfm
                             val_sync_fm = _sfm(vreal_feats, vpred_feats).item()
@@ -436,8 +436,9 @@ def train(cfg_path, device_str, ckpt_path=None, out_dir=None):
             ckpt_dict["opt_D"] = opt_D.state_dict()
 
         torch.save(ckpt_dict, save_dir / "last.pt")
-        if avgs["total"] < best_loss:
-            best_loss = avgs["total"]
+        score = avgs["total"] if best_metric == "train_loss" else val_loss
+        if score is not None and score < best_loss:
+            best_loss = score
             torch.save(ckpt_dict, save_dir / "best.pt")
             log.info(f"  [best] epoch={epoch} loss={best_loss:.4f}")
 
@@ -447,9 +448,11 @@ def train(cfg_path, device_str, ckpt_path=None, out_dir=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--cfg",    default="/home/ihjung/2026/ADLip2/configs/train.yaml")
+    parser.add_argument("--cfg",    required=True)
     parser.add_argument("--device", default="cuda:0")
     parser.add_argument("--ckpt",   default=None)
     parser.add_argument("--out_dir", default=None, help="기존 결과 폴더에 이어쓰기")
+    parser.add_argument("--best_metric", choices=["train_loss", "val_latent"], default="train_loss",
+                        help="best.pt 선택 기준 (기존 실험: train_loss)")
     args = parser.parse_args()
-    train(args.cfg, args.device, args.ckpt, args.out_dir)
+    train(args.cfg, args.device, args.ckpt, args.out_dir, args.best_metric)

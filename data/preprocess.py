@@ -1,6 +1,4 @@
-# /home/ihjung/2026/ADLip/data/preprocess.py
-
-import os
+import argparse
 import cv2
 import math
 import librosa
@@ -219,8 +217,9 @@ def process_all(video_dir, out_dir, img_size=96):
 
 
 if __name__ == "__main__":
-    process_all(
-        video_dir="/media/HDD/ihjung/HDTF/videos",
-        out_dir="/media/HDD/ihjung/HDTF/processed",
-        img_size=96
-    )
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--video_dir", default="data/HDTF/videos")
+    parser.add_argument("--out_dir",   default="data/HDTF/processed")
+    parser.add_argument("--img_size",  type=int, default=96)
+    args = parser.parse_args()
+    process_all(args.video_dir, args.out_dir, args.img_size)

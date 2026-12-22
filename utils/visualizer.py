@@ -1,4 +1,3 @@
-#/home/ihjung/2026/ADLip2/utils/visualizer.py
 import cv2
 import numpy as np
 import torch

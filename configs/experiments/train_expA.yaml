@@ -1,9 +1,9 @@
-run_name: expB_ref1repeat
+run_name: expA_ref16_closed
 data:
-  root: /home/ihjung/HDTF_ssd/processed
+  root: data/HDTF/processed
   samples_per_video: 100
-  splits_dir: /home/ihjung/2026/ADLip2/data/splits
-  ref_repeat: true
+  splits_dir: data/splits
+  ref_repeat: false
 model:
   ref_scale: 0.5
   alpha: 0.35
@@ -16,7 +16,7 @@ model:
   dropout: 0.1
 loss:
   lambda_latent: 0.25
-  lambda_same: 0.0
+  lambda_same: 0.01
   lambda_diff: 0.01
   diff_margin: 0.3
   lambda_silence: 0.01
@@ -26,7 +26,7 @@ loss:
   lambda_sync: 0.15
   sync_margin: 0.2
 syncnet:
-  ckpt_path: /home/ihjung/MuseTalk/models/syncnet/latentsync_syncnet.pt
+  ckpt_path: checkpoints/latentsync_syncnet.pt
 train:
   epochs: 25
   lr: 3.0e-06
@@ -36,6 +36,6 @@ train:
 vae:
   model_name: stabilityai/sd-vae-ft-mse
 results:
-  root: /home/ihjung/2026/ADLip2/results
+  root: results
 sample:
-  save_every: 5
+  save_every: 1
